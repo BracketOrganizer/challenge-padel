@@ -2,21 +2,22 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Padel Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1f1a;--card:#17302a;--acc:#c6f432;--tx:#eef5f1;--mut:#8fb0a3;--bad:#ff6b6b;--line:#24463d}
+:root{--bg:#f0f4fa;--card:#fff;--acc:#1560c0;--tx:#1a2540;--mut:#6a7a9a;--bad:#b02018;--line:rgba(30,80,180,.18);--s2:#e8edf8;--s3:#dce4f4}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
-header{padding:14px 16px 6px;font-weight:800;font-size:22px;color:var(--acc)}
+body{margin:0;font-family:'Exo 2',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
+header{padding:12px 16px;font-weight:700;font-size:22px;letter-spacing:1.5px;font-family:Oswald,sans-serif;color:var(--tx);background:var(--card);border-bottom:2px solid var(--line)}
 nav{display:flex;overflow-x:auto;gap:6px;padding:6px 10px 10px;position:sticky;top:0;background:var(--bg);z-index:5}
 nav button{flex:none;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px}
-nav button.on{background:var(--acc);color:#10210a;font-weight:700}
+nav button.on{background:var(--acc);color:#fff;font-weight:700}
 main{padding:0 12px;max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h2{margin:0 0 10px;font-size:17px}h3{margin:12px 0 6px;font-size:15px;color:var(--acc)}
-input,select{background:#0f1f1a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px;max-width:100%}
+input,select{background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px;max-width:100%}
 input.in{width:100%}
-button{font-size:15px;border-radius:8px;border:1px solid var(--line);background:#0f1f1a;color:var(--tx);padding:9px 12px}
-button.pri{background:var(--acc);color:#10210a;font-weight:700;border:0}
+button{font-size:15px;border-radius:8px;border:1px solid var(--line);background:var(--s2);color:var(--tx);padding:9px 12px}
+button.pri{background:var(--acc);color:#fff;font-weight:700;border:0}
 button:disabled{opacity:.35}
 button.x{background:none;border:0;color:var(--bad)}
 form,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
@@ -30,13 +31,37 @@ th{color:var(--mut);font-weight:600}td.l,th.l{text-align:left}
 .tm{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
 .sc input{width:46px;text-align:center;padding:7px 2px}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi div{background:#0f1f1a;border-radius:10px;padding:10px}.kpi b{display:block;font-size:20px;color:var(--acc)}
+.kpi div{background:var(--s2);border-radius:10px;padding:10px}.kpi b{display:block;font-size:20px;color:var(--acc)}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:130px}
-a.btn{display:inline-block;background:var(--acc);color:#10210a;font-weight:700;padding:9px 14px;border-radius:8px;text-decoration:none}
+a.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;padding:9px 14px;border-radius:8px;text-decoration:none}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 header button{font-size:13px;padding:6px 10px}
 .tag{font-size:12px;color:var(--mut);font-weight:400;border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-left:6px}
-textarea{width:100%;background:#0f1f1a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px}
+textarea{width:100%;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px}
+h2,h3{font-family:Oswald,sans-serif;letter-spacing:.6px;text-transform:uppercase}
+.nv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+a.btn.wz{background:#33ccff;color:#06324a}a.btn.gm{background:#34a853}a.btn.ap{background:#1a2540}
+.md p{margin:6px 0;line-height:1.5}.md h3{margin:14px 0 4px;color:var(--acc)}
+.rl{list-style:disc;padding-left:20px;margin:4px 0}.rl li{display:list-item;border:0;padding:3px 0;line-height:1.45}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 0}
+body.lg{background:linear-gradient(160deg,#dce8f8 0%,#eef3fc 60%,#d8e8f4 100%)}
+.lbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 20px;max-width:400px;width:100%;box-shadow:0 4px 24px rgba(30,60,120,.15)}
+.lbrand{font-family:Oswald,sans-serif;font-size:40px;font-weight:700;letter-spacing:3px;text-align:center}
+.lbrand span{background:linear-gradient(135deg,#1a2540,#1560c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lsub{text-align:center;font-size:13px;color:var(--mut);margin-bottom:12px;letter-spacing:.5px}
+.zs{background:linear-gradient(135deg,#eaf2fd,#dbe8fa);border:2px solid rgba(100,150,220,.35);border-radius:14px;padding:16px;margin-bottom:16px}
+.zt{background:linear-gradient(135deg,#fdf3e2,#faead0);border:2px solid rgba(200,150,50,.35);border-radius:14px;padding:16px}
+.zh{font-family:Oswald,sans-serif;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:1.2px}
+.zn{text-align:center;font-size:12px;margin:2px 0 12px}
+.g2,.g3{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr;margin-bottom:8px}.g3{grid-template-columns:1fr 1fr 1fr}
+.sb{font-family:Oswald,sans-serif;text-transform:uppercase;border-radius:10px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:.8px;color:#fff}
+.sb.big{padding:16px 6px;font-size:17px}.sb.sm{padding:12px 4px;font-size:12px;background:rgba(255,255,255,.6);color:#1a4a7a;border:1.5px solid rgba(60,110,180,.3)}
+.sb.b1{background:linear-gradient(135deg,#5b9bd8,#3f7fc4);border:2px solid #7ab0e8}.sb.b2{background:linear-gradient(135deg,#e0a840,#c88f28);border:2px solid #e8c070}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff4444;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.35}}
+.lbl{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);margin:10px 0 4px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;font-weight:600;margin-top:4px}
+.lk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:12px;padding:6px 0}
+#authMsg{text-align:center;font-size:13px;min-height:18px;margin-bottom:10px;color:var(--bad)}
 </style></head>
 <body>
 <header id=hd></header>
@@ -141,9 +166,9 @@ async function closeS(){const rows=standings();if(!rows.some(r=>r.J)){alert('Auc
 const setRole=(id,r)=>D('users',id).update({role:r}).catch(er);
 
 /* ---------- Vues ---------- */
-const ALL={j:'Joueurs',e:'Équipes',m:'Matchs',c:'Classement',s:'Stats',b:'Saison',i:'Infos',r:'Réserver',g:'Config',a:'Admin'};
-function tabs(){const r=role();if(r=='spec')return live()?['m','c','s','i']:['i'];
- if(r=='admin')return Object.keys(ALL);if(r=='user'||r=='scorer')return['j','e','m','c','s','b','i','r'];return[]}
+const ALL={j:'Joueurs',e:'Équipes',m:'Matchs',c:'Classement',s:'Stats',b:'Saison',i:'Infos',h:'Règlement',r:'Réserver',g:'Config',a:'Admin'};
+function tabs(){const r=role();if(r=='spec')return live()?['m','c','s','i','h']:['m','i','h'];
+ if(r=='admin')return Object.keys(ALL);if(r=='user'||r=='scorer')return['j','e','m','c','s','b','i','h','r'];return[]}
 let T='m';const V={};
 V.j=()=>`<div class=card><h2>Joueurs (${S.players.length})</h2>${canE()?`<form onsubmit="addP(event)"><input class=in id=pi placeholder="Nom (ou plusieurs séparés par des virgules)" required><button class=pri>Ajouter</button></form>`:''}
 <ul>${S.players.map(p=>`<li>${esc(p.name)}${canE()?`<button class=x onclick="delP('${p.id}')">✕</button>`:''}</li>`).join('')||'<li class=mut>Aucun joueur pour l\'instant</li>'}</ul></div>`;
@@ -205,31 +230,102 @@ V.r=()=>`<div class=card><h2>Réserver un terrain</h2><ul>${LK().map((l,i)=>`<li
 ${canE()?`<form onsubmit="addL(event)" style="margin-top:10px"><input id=ln placeholder="Nom du club / site"><input id=lu placeholder="Lien (https://...)" required><button class=pri>Ajouter</button></form>`:''}</div>`;
 function addL(e){e.preventDefault();let u=$('#lu').value.trim();if(!/^https?:/.test(u))u='https://'+u;lf('links',[...LK(),{n:$('#ln').value.trim()||u,u}])}
 function delL(i){lf('links',LK().filter((_,j)=>j!==i))}
-V.i=()=>{const L=S.lieu,ed=canE();
- const f=(k,l,t)=>`<label>${l}${t?`<textarea rows=6 onchange="lf('${k}',this.value)">${esc(L[k]||'')}</textarea>`:`<input value="${esc(L[k]||'')}" onchange="lf('${k}',this.value)">`}</label>`;
- const dest=L.maps||(L.adresse?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(L.adresse):'');
- return `<div class=card><h2>📍 Lieu du tournoi</h2>${ed?`<div class=row>${f('nom','Nom du lieu')}${f('adresse','Adresse')}${f('maps','Lien itinéraire (optionnel)')}</div>`:`<p><b>${esc(L.nom||'—')}</b><br>${esc(L.adresse||'')}</p>`}
-${dest?`<a class=btn href="${esc(dest)}" target=_blank rel=noopener>🧭 Itinéraire</a>`:''}</div>
-<div class=card><h2>ℹ️ Infos pratiques</h2>${ed?f('infos','',1):`<p style="white-space:pre-wrap">${esc(L.infos||'Aucune info pour le moment')}</p>`}</div>
-<div class=card><h2>📜 Règlement</h2>${ed?f('reglement','',1):`<p style="white-space:pre-wrap">${esc(L.reglement||'Règlement à venir')}</p>`}</div>`};
+const enc=encodeURIComponent;
+const cp=t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Copié ✔')).catch(()=>prompt('Copie :',t))};
+const share=()=>{const u=location.href.split('#')[0];navigator.share?navigator.share({title:'Padel',url:u}).catch(()=>{}):cp(u)};
+const hm=m=>Math.floor(m/60)+'h'+(m%60?pad(m%60):'');
+const TPL_INFOS=`## Accueil
+- Présence des équipes 15 minutes avant leur premier match
+## Parking
+- (à compléter)
+## Vestiaires et douches
+- (à compléter)
+## Buvette
+- (à compléter)
+## Matériel
+- Chaussures adaptées au padel et raquette personnelle
+- Balles : (à compléter)
+## Urgences
+- Trousse de premiers secours : (à compléter)`;
+const defReg=()=>{const c=S.cfg,g=+c.games;return `## 1. Format
+- Tournoi en équipes de 2 joueurs, en championnat.
+- ${c.rencontres>0?c.rencontres+' rencontre(s) par équipe':'Chaque équipe affronte toutes les autres'}, réparties en journées.
+- Durée d'un match : ${hm(c.dur)}, sur ${c.courts} terrain(s).
+## 2. Horaires et présence
+- Les équipes sont sur le terrain à l'heure indiquée au planning.
+- Échauffement de 5 minutes maximum.
+- Au-delà de 10 minutes de retard, l'organisation peut déclarer le match perdu par forfait.
+## 3. Déroulement d'un match
+- Comptage 15 – 30 – 40 – jeu.
+- ${c.gp?"À 40-40, point en or : le point décisif désigne le vainqueur du jeu et l'équipe qui reçoit choisit son côté.":"À 40-40, jeu à l'avantage."}
+- Un set se gagne en ${g} jeux avec 2 jeux d'écart.${c.tb?` À ${g}-${g}, tie-break en 7 points avec 2 points d'écart (score du set : ${g+1}-${g}).`:''}
+- Le nombre de sets n'est pas fixé : les sets s'enchaînent tant que le temps le permet.
+- Un nouveau set ne commence que lorsque le précédent est terminé.
+## 4. Fin du temps
+- Au terme du temps prévu, un set non terminé est gagné par l'équipe qui mène aux jeux ; à égalité de jeux, le set est nul.
+- Le match est gagné par l'équipe qui a remporté le plus de sets ; à égalité de sets, le match est nul.
+## 5. Points et classement
+- Victoire : ${c.pw} pts · Égalité : ${c.pn} pt(s) · Défaite : ${c.pl} pt(s).
+- Départage : points, puis différence de sets, puis différence de jeux.
+## 6. Règles de jeu (padel)
+- Service : après un rebond, à hauteur de la ceinture ou en dessous, derrière la ligne de service, en diagonale dans le carré adverse. Deux tentatives par point.
+- Faute de service : balle hors du carré, dans le filet ou touchant le grillage après son rebond. Si la balle touche le filet et tombe dans le bon carré, le service est rejoué.
+- Les équipes changent de côté après chaque jeu impair (1er, 3e, 5e...).
+- La balle peut être jouée après un rebond au sol, y compris après un contact avec les vitres de son côté. Elle est perdue au deuxième rebond ou si elle touche le grillage adverse sans avoir touché le sol.
+- Il est interdit de toucher le filet avec la raquette ou le corps.
+## 7. Fair-play et arbitrage
+- Les joueurs arbitrent eux-mêmes et annoncent les scores à voix haute.
+- En cas de doute sur une balle, le point est rejoué.
+- Toute réclamation se fait auprès de l'organisation avant le match suivant.
+## 8. Résultats
+- Les scores sont saisis par l'organisation ou le scorer et validés à la fin de chaque match.
+## 9. Sécurité
+- Chaussures adaptées, pas de bijoux ni de montre pendant les matchs.
+- Chaque joueur participe sous sa propre responsabilité.`};
+const md=t=>{let h='',ul=false;String(t).split('\n').forEach(l=>{l=l.trim();const b=l.startsWith('- ');if(ul&&!b){h+='</ul>';ul=false}
+ if(l.startsWith('## '))h+=`<h3>${esc(l.slice(3))}</h3>`;else if(b){if(!ul){h+='<ul class=rl>';ul=true}h+=`<li>${esc(l.slice(2))}</li>`}else if(l)h+=`<p>${esc(l)}</p>`});return h+(ul?'</ul>':'')};
+V.i=()=>{const L=S.lieu,ed=canE(),a=L.adresse||'',q=enc(a||L.nom||''),A=(h,t,c)=>`<a class="btn ${c||''}" href="${h}" target=_blank rel=noopener>${t}</a>`;
+ const fld=(k,l,t)=>`<label>${l}${t?`<textarea rows=7 onchange="lf('${k}',this.value)">${esc(L[k]||'')}</textarea>`:`<input value="${esc(L[k]||'')}" onchange="lf('${k}',this.value)">`}</label>`;
+ const tel=(L.tel||'').replace(/[^\d+]/g,''),wa=L.whatsapp?(/^https?:/.test(L.whatsapp)?L.whatsapp:'https://'+L.whatsapp):'';
+ return `<div class=card><h2>📍 Lieu du tournoi</h2>
+${ed?`<div class=row>${fld('nom','Nom du lieu')}${fld('adresse','Adresse')}</div><div class=row>${fld('tel','Téléphone organisateur')}${fld('whatsapp','Lien groupe WhatsApp')}${fld('maps','Lien itinéraire perso (optionnel)')}</div>`:`<p><b>${esc(L.nom||'—')}</b><br>${esc(a)}</p>`}
+${q?`<h3>Itinéraire</h3><div class=nv>${A('https://waze.com/ul?q='+q+'&navigate=yes','🚗 Waze','wz')}${A('https://www.google.com/maps/dir/?api=1&destination='+q,'🗺️ Google Maps','gm')}${A('https://maps.apple.com/?daddr='+q,'🍎 Plans','ap')}${L.maps?A(esc(L.maps),'🧭 Lien perso'):''}</div>${a?`<button onclick="cp(S.lieu.adresse)">📋 Copier l'adresse</button>`:''}`:`<p class=mut>Renseigne l'adresse pour activer Waze, Google Maps et Plans.</p>`}</div>
+<div class=card><h2>⚡ Liens utiles</h2><div class=nv>${tel?A('tel:'+tel,"📞 Appeler l'organisateur"):''}${wa?A(esc(wa),'💬 Groupe WhatsApp'):''}${q?A('https://www.google.com/search?q='+enc('météo '+(a||L.nom)),'☀️ Météo'):''}${canS()?`<button onclick="T='r';render()">🎾 Réserver un terrain</button>`:''}<button onclick="share()">📤 Partager l'app</button></div></div>
+<div class=card><h2>ℹ️ Infos pratiques</h2>${ed?`${fld('infos','',1)}<div class=row style="margin-top:8px"><button onclick="lf('infos',TPL_INFOS)">Insérer un modèle</button></div>`:''}${L.infos?`<div class=md>${md(L.infos)}</div>`:'<p class=mut>Aucune info pour le moment.</p>'}</div>`};
+V.h=()=>{const L=S.lieu,ed=canE(),t=L.reglement||defReg();
+ return `<div class=card><h2>📜 Règlement du tournoi</h2>${ed?`<textarea rows=14 onchange="lf('reglement',this.value)">${esc(t)}</textarea><div class=row style="margin-top:8px"><button class=pri onclick="lf('reglement',defReg())">↻ Règlement type (selon la config)</button></div><h3>Aperçu</h3>`:''}<div class=md>${md(t)}</div></div>`};
 V.a=()=>`<div class=card><h2>Utilisateurs staff</h2><ul>${S.users.map(u=>`<li><span>${esc(u.email||u.name||u.id)}</span><select onchange="setRole('${u.id}',this.value)">${['pending','scorer','user','admin'].map(r=>`<option ${u.role==r?'selected':''}>${r}</option>`).join('')}</select></li>`).join('')||'<li class=mut>Aucun utilisateur</li>'}</ul>
 <p class=mut>pending = en attente · scorer = saisie des scores · user = joueurs, équipes, scores, lieu · admin = tout. L'ouverture du live se règle dans Config.</p></div>`;
-const LOGIN=()=>`<div class=card><h2>👀 Accès spectateur</h2><p class=mut>Suivre le live, le classement et les stats ; consulter le règlement et les infos pratiques.</p><button class=pri onclick="spec()">Entrer comme spectateur</button></div>
-<div class=card><h2>🔐 Accès staff</h2><button onclick="gLogin()">Continuer avec Google</button>
-<h3>Ou par e-mail</h3><div class=row><input class=in id=le type=email placeholder="E-mail"><input class=in id=lp type=password placeholder="Mot de passe"></div>
-<div class=row><button class=pri onclick="mLogin(0)">Se connecter</button><button onclick="mLogin(1)">Créer un compte</button></div>
-<p class=mut>Après connexion, un admin doit valider ton rôle.</p></div>`;
-const gLogin=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(er);
-const mLogin=c=>{const e=$('#le').value.trim(),p=$('#lp').value;(c?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(er)};
-const spec=()=>{MODE='spec';T='i';listen();render()};
+const GG='<svg width=18 height=18 viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>';
+const LOGIN=()=>`<div id=loginScreen><div class=lbox>
+<div class=lbrand>🎾 <span>Padel</span></div><div class=lsub>Challenge Padel · Gestion de Tournoi</div><div id=authMsg></div>
+<div class=zs><div class=zh style="font-size:21px;color:#1a4a7a">👁 Accès Spectateur</div><div class=zn style="color:#3a5a80">Suivez le tournoi en temps réel — sans inscription</div>
+<div class=g2><button class="sb big b1" onclick="specGo('m')">${S.cfg.liveOpen?'<span class=dot></span> LIVE':'🔒 LIVE'}</button><button class="sb big b2" onclick="specGo('c')">🏆 Classement</button></div>
+<div class=g3><button class="sb sm" onclick="specGo('s')">📊 Stats</button><button class="sb sm" onclick="specGo('h')">📜 Règlement</button><button class="sb sm" onclick="specGo('i')">📍 Itinéraire</button></div></div>
+<div class=zt><div class=zh style="font-size:16px;color:#9a6a10">🔑 Connexion Staff</div><div class=zn style="color:#a3843e;margin-bottom:6px">Accès privé</div>
+<label class=lbl>E-mail</label><input class=in id=le type=email placeholder="votre@email.com" onkeydown="if(event.key==='Enter')mLogin(0)">
+<label class=lbl>Mot de passe</label><input class=in id=lp type=password placeholder="••••••••" onkeydown="if(event.key==='Enter')mLogin(0)">
+<div class=row style="margin:12px 0 4px"><button class=pri style="flex:1" onclick="mLogin(0)">→ Se connecter</button><button onclick="mLogin(1)">Créer un compte</button></div>
+<div style="text-align:center;font-size:11px;color:#a3843e">ou</div>
+<button class=gbtn onclick="gLogin()">${GG} Continuer avec Google</button>
+<div style="text-align:center"><button class=lk onclick="lost()">Mot de passe oublié ?</button></div></div></div></div>`;
+const LIVECLOSED=()=>`<div class=card style="text-align:center"><div style="font-size:48px">🔒</div><h2>Live non disponible</h2><p>Le live n'est pas encore ouvert.</p><p class=mut>⏰ Il ouvrira peu avant le début du tournoi.</p><button class=pri onclick="T='h';render()">📜 Voir le règlement</button></div>`;
+const AE={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Saisis ton mot de passe.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/popup-closed-by-user':'Connexion Google annulée.','auth/network-request-failed':'Réseau indisponible.','auth/too-many-requests':'Trop de tentatives, réessaie plus tard.','auth/unauthorized-domain':"Domaine non autorisé : ajoute-le dans Firebase → Authentication → Domaines autorisés.",'auth/operation-not-allowed':"Ce mode de connexion n'est pas activé dans Firebase → Authentication."};
+const authErr=e=>{const m=AE[e.code]||e.message,b=$('#authMsg');if(b){b.style.color='';b.textContent=m}else alert(m)};
+const gLogin=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(authErr);
+const mLogin=c=>{const e=$('#le').value.trim(),p=$('#lp').value;(c?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(authErr)};
+const lost=()=>{const e=$('#le').value.trim();if(!e){authErr({message:'Saisis ton e-mail puis clique sur « Mot de passe oublié ».'});return}
+ auth.sendPasswordResetEmail(e).then(()=>{const b=$('#authMsg');b.style.color='#1a7a3a';b.textContent='E-mail de réinitialisation envoyé.'}).catch(authErr)};
+const specGo=t=>{MODE='spec';T=t;listen();render()};
 const quit=()=>{MODE=null;ROLE=null;S.players=[];S.teams=[];S.matches=[];if(U)auth.signOut();listen();render()};
-function render(){const r=role(),tb=tabs();
- $('#hd').innerHTML=`<span>🎾 Padel Manager${r?`<span class=tag>${r}</span>`:''}</span>${r?'<button onclick="quit()">Quitter</button>':''}`;
- if(!r){$('#nav').innerHTML='';$('#main').innerHTML=LOGIN();return}
+function render(){const r=role(),tb=tabs();document.body.classList.toggle('lg',!r);$('#hd').style.display=$('#nav').style.display=r?'':'none';
+ $('#hd').innerHTML=`<span>🎾 Padel Manager${r?`<span class=tag>${r}</span>`:''}</span>${r?`<button onclick="quit()">${U?'Déconnexion':'Quitter'}</button>`:''}`;
+ if(!r){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#loginScreen'))return;
+  const e=$('#le')&&$('#le').value,p=$('#lp')&&$('#lp').value;$('#main').innerHTML=LOGIN();if(e)$('#le').value=e;if(p)$('#lp').value=p;return}
  if(!tb.length){$('#nav').innerHTML='';$('#main').innerHTML=`<div class=card><h2>⏳ Compte en attente</h2><p>Connecté : ${esc(U?U.email:'')}. Un admin doit t'attribuer un rôle, puis reconnecte-toi.</p></div>`;return}
  if(!tb.includes(T))T=tb[0];
  $('#nav').innerHTML=tb.map(k=>`<button class="${k===T?'on':''}" onclick="T='${k}';render()">${r=='spec'&&k=='m'?'Live':ALL[k]}</button>`).join('');
- $('#main').innerHTML=(!live()&&T!='i')?'<div class=card>Le live n\'est pas ouvert pour le moment.</div>':V[T]()}
+ $('#main').innerHTML=(!live()&&!['i','h'].includes(T))?LIVECLOSED():V[T]()}
 render();listen();
 auth.onAuthStateChanged(u=>{U=u;uns&&uns();uns=null;
  if(!u){if(MODE=='staff'){MODE=null;ROLE=null}listen();render();return}
