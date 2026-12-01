@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padel Manager</title>
+<style>
+:root{--bg:#0f1f1a;--card:#17302a;--acc:#c6f432;--tx:#eef5f1;--mut:#8fb0a3;--bad:#ff6b6b;--line:#24463d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
+header{padding:14px 16px 6px;font-weight:800;font-size:22px;color:var(--acc)}
+nav{display:flex;overflow-x:auto;gap:6px;padding:6px 10px 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:none;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px}
+nav button.on{background:var(--acc);color:#10210a;font-weight:700}
+main{padding:0 12px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:17px}h3{margin:12px 0 6px;font-size:15px;color:var(--acc)}
+input,select{background:#0f1f1a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px;max-width:100%}
+input.in{width:100%}
+button{font-size:15px;border-radius:8px;border:1px solid var(--line);background:#0f1f1a;color:var(--tx);padding:9px 12px}
+button.pri{background:var(--acc);color:#10210a;font-weight:700;border:0}
+button:disabled{opacity:.35}
+button.x{background:none;border:0;color:var(--bad)}
+form,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}td.l,th.l{text-align:left}
+.mut{color:var(--mut);font-size:13px}
+.m{border-left:4px solid var(--line)}.m.ok{border-left-color:var(--acc)}
+.tm{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
+.sc input{width:46px;text-align:center;padding:7px 2px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:#0f1f1a;border-radius:10px;padding:10px}.kpi b{display:block;font-size:20px;color:var(--acc)}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:130px}
+a.btn{display:inline-block;background:var(--acc);color:#10210a;font-weight:700;padding:9px 14px;border-radius:8px;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header button{font-size:13px;padding:6px 10px}
+.tag{font-size:12px;color:var(--mut);font-weight:400;border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-left:6px}
+textarea{width:100%;background:#0f1f1a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px}
+</style></head>
+<body>
+<header id=hd></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const fbCfg={apiKey:"AIzaSyDBVMPanz7nHc9eevSxIW6PPy20-r-7o00",authDomain:"challenge-padel.firebaseapp.com",projectId:"challenge-padel",storageBucket:"challenge-padel.firebasestorage.app",messagingSenderId:"997531776409",appId:"1:997531776409:web:04adbe3d8a0ad0ea920f08"};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DEF={name:'Saison 1',date:new Date().toISOString().slice(0,10),start:'18:00',interval:7,dur:90,courts:2,games:6,tb:true,gp:true,rencontres:0,pw:3,pn:1,pl:0,liveOpen:false};
+const RK=['name','games','tb','gp','pw','pn','pl','liveOpen'];
+let S={players:[],teams:[],matches:[],seasons:[],users:[],lieu:{},cfg:{...DEF}};
+let MODE=null,ROLE=null,U=null,ON=false,subs=[],uns=null;
+firebase.initializeApp(fbCfg);
+const auth=firebase.auth(),db=firebase.firestore();
+const D=(c,id)=>db.collection(c).doc(id);
+const role=()=>MODE==='staff'?ROLE:(MODE==='spec'?'spec':null);
+const isA=()=>role()=='admin',canE=()=>['admin','user'].includes(role()),canS=()=>['admin','user','scorer'].includes(role());
+const live=()=>canS()||!!S.cfg.liveOpen;
+const er=e=>alert(e.message);
+function listen(){subs.forEach(f=>f());subs=[];ON=live();
+ const doc=(p,f)=>subs.push(db.doc(p).onSnapshot(d=>{f(d.exists?d.data():{});render()},()=>{}));
+ const col=(n,f)=>subs.push(db.collection(n).onSnapshot(q=>{S[n]=q.docs.map(d=>f({id:d.id,...d.data()}));
+  if(n=='matches')S[n].sort((a,b)=>a.round-b.round||a.time.localeCompare(b.time)||a.court-b.court);
+  if(n=='players')S[n].sort((a,b)=>a.name.localeCompare(b.name));
+  if(n=='seasons')S[n].sort((a,b)=>a.ts-b.ts);render()},()=>{S[n]=[];render()}));
+ doc('settings/rules',d=>{Object.assign(S.cfg,d);if(!canS()&&live()!==ON)listen()});
+ doc('settings/lieu',d=>S.lieu=d);
+ if(canS())doc('settings/planning',d=>Object.assign(S.cfg,d));
+ if(live()){col('players',x=>x);col('teams',x=>x);col('matches',m=>({...m,sets:(m.sets||[]).map(s=>[s.a,s.b])}));col('seasons',x=>x)}
+ if(isA())col('users',x=>x)}
+const pn=id=>(S.players.find(p=>p.id===id)||{name:'?'}).name;
+const tnr=id=>{const t=S.teams.find(x=>x.id===id);return t?(t.name||pn(t.a)+' / '+pn(t.b)):'?'};
+const tn=id=>esc(tnr(id));
+const addMin=(t,m)=>{const[h,i]=t.split(':').map(Number),x=h*60+i+m;return pad(Math.floor(x/60)%24)+':'+pad(x%60)};
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Calculs ---------- */
+function setFin(s){if(!s||s[0]===''||s[1]===''||s[0]==null||s[1]==null)return false;const g=+S.cfg.games,h=Math.max(s[0],s[1]),l=Math.min(s[0],s[1]);
+ return S.cfg.tb?((h==g&&l<=g-2)||(h==g+1&&(l==g-1||l==g))):(h>=g&&h-l>=2)}
+function res(m){let w1=0,w2=0,g1=0,g2=0;
+ (m.sets||[]).forEach(s=>{if(s&&s[0]!==''&&s[1]!==''&&s[0]!=null&&s[1]!=null){g1+=s[0];g2+=s[1];if(s[0]>s[1])w1++;else if(s[1]>s[0])w2++}});
+ return{w1,w2,g1,g2,done:!!m.fin}}
+function standings(){const r={};
+ S.teams.forEach(t=>r[t.id]={id:t.id,name:tnr(t.id),J:0,V:0,D:0,N:0,P:0,sf:0,sa:0,gf:0,ga:0});
+ S.matches.forEach(m=>{const x=res(m);if(!x.done)return;
+  [[m.t1,x.w1,x.w2,x.g1,x.g2],[m.t2,x.w2,x.w1,x.g2,x.g1]].forEach(([id,wa,wb,ga,gb])=>{const e=r[id];if(!e)return;
+   e.J++;e.sf+=wa;e.sa+=wb;e.gf+=ga;e.ga+=gb;if(wa>wb){e.V++;e.P+=S.cfg.pw}else if(wa<wb){e.D++;e.P+=S.cfg.pl}else{e.N++;e.P+=S.cfg.pn}})});
+ return Object.values(r).sort((a,b)=>b.P-a.P||(b.sf-b.sa)-(a.sf-a.sa)||(b.gf-b.ga)-(a.gf-a.ga))}
+function pstats(){const st=standings(),map={};st.forEach(e=>map[e.id]=e);
+ return S.players.map(p=>{const o={name:p.name,J:0,V:0,D:0,N:0,gd:0};
+  S.teams.filter(t=>t.a===p.id||t.b===p.id).forEach(t=>{const e=map[t.id];if(e){o.J+=e.J;o.V+=e.V;o.D+=e.D;o.N+=e.N;o.gd+=e.gf-e.ga}});
+  o.pct=o.J?Math.round(100*o.V/o.J):0;return o}).sort((a,b)=>b.pct-a.pct||b.V-a.V||b.gd-a.gd)}
+
+/* ---------- Actions ---------- */
+async function wipe(c){const q=await db.collection(c).get(),b=db.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+function addP(e){e.preventDefault();const b=db.batch();$('#pi').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).forEach(n=>b.set(D('players',uid()),{name:n}));b.commit().catch(er)}
+function delP(id){if(S.teams.some(t=>t.a===id||t.b===id)){alert("Ce joueur est dans une équipe : supprime d'abord l'équipe.");return}D('players',id).delete().catch(er)}
+async function genT(shuf){if(S.matches.length&&!confirm('Les matchs actuels seront supprimés. Continuer ?'))return;
+ let ids=S.players.map(p=>p.id);if(shuf)ids=shuffle(ids);
+ let n=+$('#nbt').value||0,max=Math.floor(ids.length/2);if(n<=0||n>max)n=max;
+ if(n<1){alert('Il faut au moins 2 joueurs');return}
+ try{await wipe('matches');await wipe('teams');const b=db.batch();for(let i=0;i<n;i++)b.set(D('teams',uid()),{a:ids[2*i],b:ids[2*i+1],name:''});await b.commit()}catch(e){er(e)}}
+function addT(){const a=$('#ta').value,b=$('#tb').value;if(!a||!b||a===b){alert('Choisis 2 joueurs différents');return}
+ D('teams',uid()).set({a,b,name:$('#tname').value.trim()}).catch(er)}
+async function delT(id){if(S.matches.length&&!confirm('Les matchs seront supprimés. Continuer ?'))return;
+ try{await wipe('matches');await D('teams',id).delete()}catch(e){er(e)}}
+async function genM(){if(S.teams.length<2){alert('Il faut au moins 2 équipes');return}
+ if(S.matches.length&&!confirm('Remplacer le calendrier actuel ?'))return;
+ const c=S.cfg;let arr=S.teams.map(t=>t.id);if(arr.length%2)arr.push(null);
+ const n=arr.length;let R=n-1;if(c.rencontres>0)R=Math.min(R,c.rencontres);const out=[];
+ for(let r=0;r<R;r++){const pairs=[];
+  for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)pairs.push(r%2?[b,a]:[a,b])}
+  const d=new Date(c.date+'T12:00');d.setDate(d.getDate()+r*c.interval);
+  pairs.forEach((p,k)=>{const slot=Math.floor(k/c.courts);
+   out.push({round:r+1,date:d.toISOString().slice(0,10),court:k%c.courts+1,time:addMin(c.start,slot*c.dur),end:addMin(c.start,(slot+1)*c.dur),t1:p[0],t2:p[1],sets:[],fin:false})});
+  arr.splice(1,0,arr.pop())}
+ try{await wipe('matches');const b=db.batch();out.forEach(m=>b.set(D('matches',uid()),m));await b.commit();T='m'}catch(e){er(e)}}
+const wsets=a=>a.map(x=>({a:x[0],b:x[1]}));
+const upd=(id,o)=>D('matches',id).update(o).catch(er);
+const mof=id=>S.matches.find(x=>x.id===id);
+function setScore(id,i,k,v){if(!canS())return;const m=mof(id),s=m.sets.map(x=>x.slice());s[i]=s[i]||['',''];s[i][k]=v===''?'':Math.max(0,+v);upd(id,{sets:wsets(s)})}
+function addSet(id){const m=mof(id);
+ if(!setFin(m.sets[m.sets.length-1])){alert("Termine d'abord le set en cours ("+S.cfg.games+" jeux avec 2 d'écart"+(S.cfg.tb?", ou tie-break à "+S.cfg.games+"-"+S.cfg.games:"")+").");return}
+ upd(id,{sets:wsets([...m.sets,['','']])})}
+function delSet(id){upd(id,{sets:wsets(mof(id).sets.slice(0,-1))})}
+function finM(id){upd(id,{fin:!mof(id).fin})}
+function cf(k,v,num){db.doc(RK.includes(k)?'settings/rules':'settings/planning').set({[k]:num?+v:v},{merge:true}).catch(er)}
+const cfb=(k,el)=>cf(k,el.checked);
+const lf=(k,v)=>db.doc('settings/lieu').set({[k]:v},{merge:true}).catch(er);
+async function closeS(){const rows=standings();if(!rows.some(r=>r.J)){alert('Aucun match joué pour le moment');return}
+ if(!confirm('Clôturer et archiver la saison ? Les matchs seront remis à zéro (joueurs et équipes conservés).'))return;
+ try{await D('seasons',uid()).set({ts:Date.now(),name:S.cfg.name,date:new Date().toLocaleDateString('fr-FR'),
+  rows:rows.map(r=>({name:r.name,J:r.J,V:r.V,D:r.D,N:r.N,P:r.P,gd:r.gf-r.ga})),players:pstats().filter(p=>p.J),played:S.matches.filter(m=>res(m).done).length});
+  await wipe('matches');cf('name','Saison '+(S.seasons.length+1));T='b'}catch(e){er(e)}}
+const setRole=(id,r)=>D('users',id).update({role:r}).catch(er);
+
+/* ---------- Vues ---------- */
+const ALL={j:'Joueurs',e:'Équipes',m:'Matchs',c:'Classement',s:'Stats',b:'Saison',i:'Infos',r:'Réserver',g:'Config',a:'Admin'};
+function tabs(){const r=role();if(r=='spec')return live()?['m','c','s','i']:['i'];
+ if(r=='admin')return Object.keys(ALL);if(r=='user'||r=='scorer')return['j','e','m','c','s','b','i','r'];return[]}
+let T='m';const V={};
+V.j=()=>`<div class=card><h2>Joueurs (${S.players.length})</h2>${canE()?`<form onsubmit="addP(event)"><input class=in id=pi placeholder="Nom (ou plusieurs séparés par des virgules)" required><button class=pri>Ajouter</button></form>`:''}
+<ul>${S.players.map(p=>`<li>${esc(p.name)}${canE()?`<button class=x onclick="delP('${p.id}')">✕</button>`:''}</li>`).join('')||'<li class=mut>Aucun joueur pour l\'instant</li>'}</ul></div>`;
+V.e=()=>{const used=new Set(S.teams.flatMap(t=>[t.a,t.b])),free=S.players.filter(p=>!used.has(p.id)),ed=canE();
+ const opt=free.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ return (ed?`<div class=card><h2>Générer les équipes</h2>
+<div class=row><label>Nombre d'équipes (0 = maximum)<input id=nbt type=number min=0 value=0></label></div>
+<div class=row><button onclick="genT(false)">Dans l'ordre</button><button class=pri onclick="genT(true)">🔀 Mélanger</button></div>
+<p class=mut>${S.players.length} joueurs → jusqu'à ${Math.floor(S.players.length/2)} équipes de 2.</p></div>
+<div class=card><h2>Composer à la main</h2><div class=row><select id=ta>${opt}</select><select id=tb>${opt}</select></div>
+<div class=row><input id=tname placeholder="Nom d'équipe (optionnel)"><button class=pri onclick="addT()">Ajouter l'équipe</button></div></div>`:'')+
+`<div class=card><h2>Équipes (${S.teams.length})</h2><ul>${S.teams.map(t=>`<li><span>${tn(t.id)}${t.name?`<br><span class=mut>${esc(pn(t.a))} / ${esc(pn(t.b))}</span>`:''}</span>${ed?`<button class=x onclick="delT('${t.id}')">✕</button>`:''}</li>`).join('')||'<li class=mut>Aucune équipe</li>'}</ul></div>`};
+V.m=()=>{const c=S.cfg,ed=canE(),sc=canS();
+ let h=ed?`<div class=card><h2>Calendrier</h2><p class=mut>${S.teams.length} équipes · ${c.dur} min · ${c.courts} terrain(s) · sets libres${c.tb?' · tie-break':''}${c.gp?' · point en or':''}<br>Nouveau set possible seulement quand le précédent est terminé (${c.games} jeux avec 2 d'écart${c.tb?`, tie-break à ${c.games}-${c.games} → ${+c.games+1}-${c.games}`:''}). Fin du temps : set non terminé gagné par l'équipe qui mène aux jeux (égalité si égal).</p>
+<button class=pri onclick="genM()">${S.matches.length?'Régénérer':'Générer'} les matchs</button></div>`:'';
+ [...new Set(S.matches.map(m=>m.round))].forEach(r=>{const ms=S.matches.filter(m=>m.round===r);h+=`<h3>Journée ${r} · ${fd(ms[0].date)}</h3>`;
+  ms.forEach(m=>{const x=res(m),n=Math.max(1,m.sets.length),ok=setFin(m.sets[m.sets.length-1]);
+   const inp=k=>Array.from({length:n},(_,i)=>`<input type=number min=0 max=${c.tb?+c.games+1:99} ${sc?'':'disabled'} value="${(m.sets[i]||[])[k]??''}" onchange="setScore('${m.id}',${i},${k},this.value)">`).join(' ');
+   h+=`<div class="card m ${x.done?'ok':''}"><div class=mut>${m.time}–${m.end} · Terrain ${m.court}</div>
+<div class="tm sc"><b>${tn(m.t1)}</b><span>${inp(0)}</span></div>
+<div class="tm sc"><b>${tn(m.t2)}</b><span>${inp(1)}</span></div>
+${sc?`<div class=row style="margin:6px 0 0"><button ${ok?'':'disabled'} onclick="addSet('${m.id}')">＋ Set</button>${m.sets.length>1?`<button onclick="delSet('${m.id}')">− Set</button>`:''}<button class="${x.done?'':'pri'}" onclick="finM('${m.id}')">${x.done?'Rouvrir':'✔ Terminer le match'}</button></div>`:''}
+<div class=mut>${x.done?'✅ Terminé':'⏳ À jouer / en cours'} · Sets ${x.w1}-${x.w2}${x.w1==x.w2&&(x.g1||x.g2)?' (égalité)':''} · Jeux ${x.g1}-${x.g2}</div>${sc&&!x.done?`<div class=mut>Set ${n} : ${ok?'terminé, tu peux ajouter un set':'en cours'}</div>`:''}</div>`})});
+ return h||'<div class=card>Aucun match pour le moment.</div>'};
+V.c=()=>{const st=standings();return `<div class=card><h2>Classement — ${esc(S.cfg.name)}</h2><table><tr><th>#</th><th class=l>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Sets</th><th>Jeux</th><th>Pts</th></tr>
+${st.map((e,i)=>`<tr><td>${i+1}</td><td class=l>${esc(e.name)}</td><td>${e.J}</td><td>${e.V}</td><td>${e.N}</td><td>${e.D}</td><td>${e.sf-e.sa>0?'+':''}${e.sf-e.sa}</td><td>${e.gf-e.ga>0?'+':''}${e.gf-e.ga}</td><td><b>${e.P}</b></td></tr>`).join('')||'<tr><td colspan=9 class=mut>Crée des équipes</td></tr>'}</table>
+<p class=mut>Tri : points, différence de sets, différence de jeux.</p></div>`};
+V.s=()=>{const done=S.matches.filter(m=>res(m).done),jeux=done.reduce((a,m)=>{const x=res(m);return a+x.g1+x.g2},0),st=standings(),ps=pstats().filter(p=>p.J);
+ return `<div class=card><h2>Statistiques</h2><div class=kpi>
+<div><b>${done.length}/${S.matches.length}</b>matchs joués</div><div><b>${jeux}</b>jeux disputés</div>
+<div><b>${done.length?(jeux/done.length).toFixed(1):0}</b>jeux / match</div><div><b>${st[0]&&st[0].J?esc(st[0].name):'—'}</b>meilleure équipe</div></div></div>
+<div class=card><h2>Joueurs</h2><table><tr><th class=l>Joueur</th><th>J</th><th>V</th><th>N</th><th>D</th><th>%V</th><th>Jeux +/-</th></tr>
+${ps.map(p=>`<tr><td class=l>${esc(p.name)}</td><td>${p.J}</td><td>${p.V}</td><td>${p.N}</td><td>${p.D}</td><td>${p.pct}%</td><td>${p.gd>0?'+':''}${p.gd}</td></tr>`).join('')||'<tr><td colspan=7 class=mut>Pas encore de résultats</td></tr>'}</table></div>`};
+V.b=()=>{const st=standings(),done=S.matches.filter(m=>res(m).done).length;
+ let h=`<div class=card><h2>${esc(S.cfg.name)} (en cours)</h2><p>${done}/${S.matches.length} matchs joués${st[0]&&st[0].J?` · leader : <b>${esc(st[0].name)}</b>`:''}</p>${isA()?`<button class=pri onclick="closeS()">Clôturer la saison</button>`:''}</div>`;
+ [...S.seasons].reverse().forEach(s=>{const top=s.players[0];h+=`<div class=card><h2>🏆 ${esc(s.name)} <span class=mut>${s.date}</span></h2>
+<p>Champion : <b>${esc(s.rows[0].name)}</b> (${s.rows[0].P} pts)<br><span class=mut>${s.played} matchs joués${top?` · meilleur joueur : ${esc(top.name)} (${top.pct}% V)`:''}</span></p>
+<table>${s.rows.slice(0,3).map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]}</td><td class=l>${esc(r.name)}</td><td>${r.V}V-${r.N||0}N-${r.D}D</td><td>${r.P} pts</td></tr>`).join('')}</table></div>`});
+ return h};
+V.g=()=>{const c=S.cfg,sel=(k,arr)=>`<select onchange="cf('${k}',this.value,1)">${arr.map(([v,l])=>`<option value=${v} ${c[k]==v?'selected':''}>${l}</option>`).join('')}</select>`;
+ const num=(k,l,min=0)=>`<label>${l}<input type=number min=${min} value="${c[k]}" onchange="cf('${k}',this.value,1)"></label>`;
+ return `<div class=card><h2>Configuration</h2><div class=row>
+<label>Nom de la saison<input value="${esc(c.name)}" onchange="cf('name',this.value)"></label>
+<label>Date 1ère journée<input type=date value="${c.date}" onchange="cf('date',this.value)"></label>
+<label>Heure de début<input type=time value="${c.start}" onchange="cf('start',this.value)"></label></div>
+<div class=row><label>Durée d'un match${sel('dur',[[60,'1h'],[75,'1h15'],[90,'1h30'],[120,'2h'],[150,'2h30'],[180,'3h']])}</label>
+${num('courts','Nombre de terrains',1)}${num('interval','Jours entre journées',1)}</div>
+<div class=row>${num('rencontres','Rencontres par équipe (0 = toutes)')}
+
+<label>Jeux par set${sel('games',[[4,'4 jeux'],[6,'6 jeux'],[9,'9 jeux']])}</label></div>
+<div class=row><label style="flex-direction:row"><input type=checkbox ${c.tb?'checked':''} onchange="cfb('tb',this)"> Tie-break</label>
+<label style="flex-direction:row"><input type=checkbox ${c.gp?'checked':''} onchange="cfb('gp',this)"> Point en or</label></div>
+<div class=row>${num('pw','Points victoire')}${num('pn','Points égalité')}${num('pl','Points défaite')}</div>
+<p class=mut>Après modification de la config, régénère les matchs pour l'appliquer au calendrier.</p></div>
+<div class=card><h2>Règles rappel</h2><p class=mut>Padel en double. Comptage 15-30-40-jeu ; au 40-40, point en or (le receveur choisit son côté) ou avantage. Un set se gagne en ${c.games} jeux avec 2 d'écart, sinon tie-break à 7 points. Le service se fait sous la ceinture, après rebond. Ici le nombre de sets est libre (selon le temps restant) : un set non terminé revient à l'équipe qui mène aux jeux, égalité si les jeux sont égaux ; à égalité de sets, le match est nul.</p></div>
+<div class=card><h2>Accès live</h2><label style="flex-direction:row"><input type=checkbox ${c.liveOpen?'checked':''} onchange="cfb('liveOpen',this)"> Ouvrir le live aux spectateurs (matchs, classement, stats)</label></div>`};
+const LK=()=>S.lieu.links||[];
+V.r=()=>`<div class=card><h2>Réserver un terrain</h2><ul>${LK().map((l,i)=>`<li><a class=btn href="${esc(l.u)}" target=_blank rel=noopener>${esc(l.n)}</a>${canE()?`<button class=x onclick="delL(${i})">✕</button>`:''}</li>`).join('')||'<li class=mut>Aucun lien pour le moment</li>'}</ul>
+${canE()?`<form onsubmit="addL(event)" style="margin-top:10px"><input id=ln placeholder="Nom du club / site"><input id=lu placeholder="Lien (https://...)" required><button class=pri>Ajouter</button></form>`:''}</div>`;
+function addL(e){e.preventDefault();let u=$('#lu').value.trim();if(!/^https?:/.test(u))u='https://'+u;lf('links',[...LK(),{n:$('#ln').value.trim()||u,u}])}
+function delL(i){lf('links',LK().filter((_,j)=>j!==i))}
+V.i=()=>{const L=S.lieu,ed=canE();
+ const f=(k,l,t)=>`<label>${l}${t?`<textarea rows=6 onchange="lf('${k}',this.value)">${esc(L[k]||'')}</textarea>`:`<input value="${esc(L[k]||'')}" onchange="lf('${k}',this.value)">`}</label>`;
+ const dest=L.maps||(L.adresse?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(L.adresse):'');
+ return `<div class=card><h2>📍 Lieu du tournoi</h2>${ed?`<div class=row>${f('nom','Nom du lieu')}${f('adresse','Adresse')}${f('maps','Lien itinéraire (optionnel)')}</div>`:`<p><b>${esc(L.nom||'—')}</b><br>${esc(L.adresse||'')}</p>`}
+${dest?`<a class=btn href="${esc(dest)}" target=_blank rel=noopener>🧭 Itinéraire</a>`:''}</div>
+<div class=card><h2>ℹ️ Infos pratiques</h2>${ed?f('infos','',1):`<p style="white-space:pre-wrap">${esc(L.infos||'Aucune info pour le moment')}</p>`}</div>
+<div class=card><h2>📜 Règlement</h2>${ed?f('reglement','',1):`<p style="white-space:pre-wrap">${esc(L.reglement||'Règlement à venir')}</p>`}</div>`};
+V.a=()=>`<div class=card><h2>Utilisateurs staff</h2><ul>${S.users.map(u=>`<li><span>${esc(u.email||u.name||u.id)}</span><select onchange="setRole('${u.id}',this.value)">${['pending','scorer','user','admin'].map(r=>`<option ${u.role==r?'selected':''}>${r}</option>`).join('')}</select></li>`).join('')||'<li class=mut>Aucun utilisateur</li>'}</ul>
+<p class=mut>pending = en attente · scorer = saisie des scores · user = joueurs, équipes, scores, lieu · admin = tout. L'ouverture du live se règle dans Config.</p></div>`;
+const LOGIN=()=>`<div class=card><h2>👀 Accès spectateur</h2><p class=mut>Suivre le live, le classement et les stats ; consulter le règlement et les infos pratiques.</p><button class=pri onclick="spec()">Entrer comme spectateur</button></div>
+<div class=card><h2>🔐 Accès staff</h2><button onclick="gLogin()">Continuer avec Google</button>
+<h3>Ou par e-mail</h3><div class=row><input class=in id=le type=email placeholder="E-mail"><input class=in id=lp type=password placeholder="Mot de passe"></div>
+<div class=row><button class=pri onclick="mLogin(0)">Se connecter</button><button onclick="mLogin(1)">Créer un compte</button></div>
+<p class=mut>Après connexion, un admin doit valider ton rôle.</p></div>`;
+const gLogin=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(er);
+const mLogin=c=>{const e=$('#le').value.trim(),p=$('#lp').value;(c?auth.createUserWithEmailAndPassword(e,p):auth.signInWithEmailAndPassword(e,p)).catch(er)};
+const spec=()=>{MODE='spec';T='i';listen();render()};
+const quit=()=>{MODE=null;ROLE=null;S.players=[];S.teams=[];S.matches=[];if(U)auth.signOut();listen();render()};
+function render(){const r=role(),tb=tabs();
+ $('#hd').innerHTML=`<span>🎾 Padel Manager${r?`<span class=tag>${r}</span>`:''}</span>${r?'<button onclick="quit()">Quitter</button>':''}`;
+ if(!r){$('#nav').innerHTML='';$('#main').innerHTML=LOGIN();return}
+ if(!tb.length){$('#nav').innerHTML='';$('#main').innerHTML=`<div class=card><h2>⏳ Compte en attente</h2><p>Connecté : ${esc(U?U.email:'')}. Un admin doit t'attribuer un rôle, puis reconnecte-toi.</p></div>`;return}
+ if(!tb.includes(T))T=tb[0];
+ $('#nav').innerHTML=tb.map(k=>`<button class="${k===T?'on':''}" onclick="T='${k}';render()">${r=='spec'&&k=='m'?'Live':ALL[k]}</button>`).join('');
+ $('#main').innerHTML=(!live()&&T!='i')?'<div class=card>Le live n\'est pas ouvert pour le moment.</div>':V[T]()}
+render();listen();
+auth.onAuthStateChanged(u=>{U=u;uns&&uns();uns=null;
+ if(!u){if(MODE=='staff'){MODE=null;ROLE=null}listen();render();return}
+ MODE='staff';ROLE='pending';const ref=db.doc('users/'+u.uid);
+ uns=ref.onSnapshot(d=>{if(!d.exists){ref.set({email:u.email||'',name:u.displayName||'',role:'pending'}).catch(er);return}ROLE=d.data().role;listen();render()},er)});
+</script></body></html>
