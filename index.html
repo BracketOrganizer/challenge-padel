@@ -175,7 +175,7 @@ function addSet(id){const m=mof(id);
 function delSet(id){upd(id,{sets:wsets(mof(id).sets.slice(0,-1))})}
 function finM(id){const f=!mof(id).fin;upd(id,{fin:f,...(f&&!t0()?{t0:Date.now()}:{})})}
 function cf(k,v,num){db.doc(RK.includes(k)?'settings/rules':'settings/planning').set({[k]:num?+v:v},{merge:true}).catch(er)}
-const cfb=(k,el)=>cf(k,el.checked);
+const cfb=(k,el)=>{if(k=='auto'&&!el.checked){const e=eff();db.doc('settings/rules').set({auto:false,date:e.d,start:e.t},{merge:true}).catch(er)}else cf(k,el.checked)};
 const lf=(k,v)=>db.doc('settings/lieu').set({[k]:v},{merge:true}).catch(er);
 async function closeS(){const rows=standings();if(!rows.some(r=>r.J)){alert('Aucun match joué pour le moment');return}
  if(!confirm('Clôturer et archiver la saison ? Les matchs seront remis à zéro (joueurs et équipes conservés).'))return;
