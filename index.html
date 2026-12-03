@@ -7,8 +7,8 @@
 :root{--bg:#f0f4fa;--card:#fff;--acc:#1560c0;--tx:#1a2540;--mut:#6a7a9a;--bad:#b02018;--line:rgba(30,80,180,.18);--s2:#e8edf8;--s3:#dce4f4}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Exo 2',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
-header{padding:12px 16px;font-weight:700;font-size:22px;letter-spacing:1.5px;font-family:Oswald,sans-serif;color:var(--tx);background:var(--card);border-bottom:2px solid var(--line)}
-nav{display:flex;overflow-x:auto;gap:6px;padding:6px 10px 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+header{padding:12px 16px;font-weight:700;font-size:22px;letter-spacing:1.5px;font-family:Oswald,sans-serif;color:var(--tx);background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:100;height:58px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+nav{display:flex;overflow-x:auto;gap:6px;padding:6px 10px 10px;position:sticky;top:58px;background:var(--bg);z-index:5}
 nav button{flex:none;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px}
 nav button.on{background:var(--acc);color:#fff;font-weight:700}
 main{padding:0 12px;max-width:760px;margin:auto}
@@ -35,7 +35,16 @@ th{color:var(--mut);font-weight:600}td.l,th.l{text-align:left}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:130px}
 a.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;padding:9px 14px;border-radius:8px;text-decoration:none}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-header button{font-size:13px;padding:6px 10px}
+header .brand{white-space:nowrap}
+.burger{display:flex;flex-direction:column;gap:5px;background:none;border:0;padding:8px}
+.burger span{display:block;width:22px;height:2px;background:var(--tx);border-radius:2px;transition:all .25s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}.burger.open span:nth-child(2){opacity:0}.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.ovl{display:none;position:fixed;inset:0;z-index:298}.ovl.open{display:block}
+.drw{display:none;position:fixed;top:58px;right:0;width:240px;background:#1e2a3a;border-left:1px solid rgba(255,255,255,.1);border-radius:0 0 0 14px;box-shadow:-4px 8px 28px rgba(0,0,0,.35);z-index:299;flex-direction:column;padding:8px;gap:4px}
+.drw.open{display:flex}
+.drw button{background:none;border:0;color:#e8edf8;padding:13px 16px;border-radius:8px;font-family:Oswald,sans-serif;font-size:15px;font-weight:600;letter-spacing:.5px;text-align:left;width:100%}
+.drw button:hover,.drw button.on{background:rgba(255,255,255,.12)}.drw .dg{color:#ff8070}
+.drw hr{border:0;height:1px;background:rgba(255,255,255,.12);margin:4px 0;width:100%}
 .tag{font-size:12px;color:var(--mut);font-weight:400;border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-left:6px}
 textarea{width:100%;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px}
 h2,h3{font-family:Oswald,sans-serif;letter-spacing:.6px;text-transform:uppercase}
@@ -65,6 +74,7 @@ body.lg{background:linear-gradient(160deg,#dce8f8 0%,#eef3fc 60%,#d8e8f4 100%)}
 </style></head>
 <body>
 <header id=hd></header>
+<div class=ovl id=ov onclick="menu(0)"></div><div class=drw id=drw></div>
 <nav id="nav"></nav>
 <main id="main"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -76,8 +86,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const DEF={name:'Saison 1',date:new Date().toISOString().slice(0,10),start:'18:00',interval:7,dur:90,courts:2,games:6,tb:true,gp:true,rencontres:0,pw:3,pn:1,pl:0,liveOpen:false};
-const RK=['name','games','tb','gp','pw','pn','pl','liveOpen'];
+const DEF={name:'Saison 1',date:new Date().toISOString().slice(0,10),start:'18:00',interval:7,dur:90,courts:2,games:6,tb:true,gp:true,rencontres:0,pw:3,pn:1,pl:0,liveOpen:false,auto:true};
+const RK=['name','games','tb','gp','pw','pn','pl','liveOpen','auto','date','start','interval','dur'];
 let S={players:[],teams:[],matches:[],seasons:[],users:[],lieu:{},cfg:{...DEF}};
 let MODE=null,ROLE=null,U=null,ON=false,subs=[],uns=null;
 firebase.initializeApp(fbCfg);
@@ -87,15 +97,24 @@ const role=()=>MODE==='staff'?ROLE:(MODE==='spec'?'spec':null);
 const isA=()=>role()=='admin',canE=()=>['admin','user'].includes(role()),canS=()=>['admin','user','scorer'].includes(role());
 const live=()=>canS()||!!S.cfg.liveOpen;
 const er=e=>alert(e.message);
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return ymd(x)};
+const t0=()=>{const a=S.matches.map(m=>m.t0).filter(Boolean);return a.length?Math.min(...a):0};
+const started=()=>t0()>0||S.matches.some(m=>m.fin||m.sets.some(x=>x&&(x[0]!==''||x[1]!=='')));
+function eff(){const c=S.cfg;if(!c.auto||(started()&&!t0()))return{d:c.date,t:c.start};
+ const f=t0()?Math.floor:Math.ceil,x=new Date(f((t0()||Date.now())/300000)*300000);return{d:ymd(x),t:hhmm(x)}}
+function mt(m){if(m.slot==null)return{d:m.date,s:m.time,e:m.end};const e=eff(),c=S.cfg;
+ return{d:addD(e.d,(m.round-1)*c.interval),s:addMin(e.t,m.slot*c.dur),e:addMin(e.t,(m.slot+1)*c.dur)}}
 function listen(){subs.forEach(f=>f());subs=[];ON=live();
  const doc=(p,f)=>subs.push(db.doc(p).onSnapshot(d=>{f(d.exists?d.data():{});render()},()=>{}));
  const col=(n,f)=>subs.push(db.collection(n).onSnapshot(q=>{S[n]=q.docs.map(d=>f({id:d.id,...d.data()}));
-  if(n=='matches')S[n].sort((a,b)=>a.round-b.round||a.time.localeCompare(b.time)||a.court-b.court);
+  if(n=='matches')S[n].sort((a,b)=>a.round-b.round||(a.slot??0)-(b.slot??0)||a.time.localeCompare(b.time)||a.court-b.court);
   if(n=='players')S[n].sort((a,b)=>a.name.localeCompare(b.name));
   if(n=='seasons')S[n].sort((a,b)=>a.ts-b.ts);render()},()=>{S[n]=[];render()}));
  doc('settings/rules',d=>{Object.assign(S.cfg,d);if(!canS()&&live()!==ON)listen()});
  doc('settings/lieu',d=>S.lieu=d);
- if(canS())doc('settings/planning',d=>Object.assign(S.cfg,d));
+ if(canS())doc('settings/planning',d=>Object.assign(S.cfg,Object.fromEntries(Object.entries(d).filter(([k])=>!RK.includes(k)))));
  if(live()){col('players',x=>x);col('teams',x=>x);col('matches',m=>({...m,sets:(m.sets||[]).map(s=>[s.a,s.b])}));col('seasons',x=>x)}
  if(isA())col('users',x=>x)}
 const pn=id=>(S.players.find(p=>p.id===id)||{name:'?'}).name;
@@ -143,18 +162,18 @@ async function genM(){if(S.teams.length<2){alert('Il faut au moins 2 équipes');
   for(let i=0;i<n/2;i++){const a=arr[i],b=arr[n-1-i];if(a&&b)pairs.push(r%2?[b,a]:[a,b])}
   const d=new Date(c.date+'T12:00');d.setDate(d.getDate()+r*c.interval);
   pairs.forEach((p,k)=>{const slot=Math.floor(k/c.courts);
-   out.push({round:r+1,date:d.toISOString().slice(0,10),court:k%c.courts+1,time:addMin(c.start,slot*c.dur),end:addMin(c.start,(slot+1)*c.dur),t1:p[0],t2:p[1],sets:[],fin:false})});
+   out.push({slot,round:r+1,date:d.toISOString().slice(0,10),court:k%c.courts+1,time:addMin(c.start,slot*c.dur),end:addMin(c.start,(slot+1)*c.dur),t1:p[0],t2:p[1],sets:[],fin:false})});
   arr.splice(1,0,arr.pop())}
  try{await wipe('matches');const b=db.batch();out.forEach(m=>b.set(D('matches',uid()),m));await b.commit();T='m'}catch(e){er(e)}}
 const wsets=a=>a.map(x=>({a:x[0],b:x[1]}));
 const upd=(id,o)=>D('matches',id).update(o).catch(er);
 const mof=id=>S.matches.find(x=>x.id===id);
-function setScore(id,i,k,v){if(!canS())return;const m=mof(id),s=m.sets.map(x=>x.slice());s[i]=s[i]||['',''];s[i][k]=v===''?'':Math.max(0,+v);upd(id,{sets:wsets(s)})}
+function setScore(id,i,k,v){if(!canS())return;const m=mof(id),s=m.sets.map(x=>x.slice());s[i]=s[i]||['',''];s[i][k]=v===''?'':Math.max(0,+v);upd(id,{sets:wsets(s),...(v!==''&&!t0()?{t0:Date.now()}:{})})}
 function addSet(id){const m=mof(id);
  if(!setFin(m.sets[m.sets.length-1])){alert("Termine d'abord le set en cours ("+S.cfg.games+" jeux avec 2 d'écart"+(S.cfg.tb?", ou tie-break à "+S.cfg.games+"-"+S.cfg.games:"")+").");return}
  upd(id,{sets:wsets([...m.sets,['','']])})}
 function delSet(id){upd(id,{sets:wsets(mof(id).sets.slice(0,-1))})}
-function finM(id){upd(id,{fin:!mof(id).fin})}
+function finM(id){const f=!mof(id).fin;upd(id,{fin:f,...(f&&!t0()?{t0:Date.now()}:{})})}
 function cf(k,v,num){db.doc(RK.includes(k)?'settings/rules':'settings/planning').set({[k]:num?+v:v},{merge:true}).catch(er)}
 const cfb=(k,el)=>cf(k,el.checked);
 const lf=(k,v)=>db.doc('settings/lieu').set({[k]:v},{merge:true}).catch(er);
@@ -183,12 +202,13 @@ V.e=()=>{const used=new Set(S.teams.flatMap(t=>[t.a,t.b])),free=S.players.filter
 <div class=row><input id=tname placeholder="Nom d'équipe (optionnel)"><button class=pri onclick="addT()">Ajouter l'équipe</button></div></div>`:'')+
 `<div class=card><h2>Équipes (${S.teams.length})</h2><ul>${S.teams.map(t=>`<li><span>${tn(t.id)}${t.name?`<br><span class=mut>${esc(pn(t.a))} / ${esc(pn(t.b))}</span>`:''}</span>${ed?`<button class=x onclick="delT('${t.id}')">✕</button>`:''}</li>`).join('')||'<li class=mut>Aucune équipe</li>'}</ul></div>`};
 V.m=()=>{const c=S.cfg,ed=canE(),sc=canS();
- let h=ed?`<div class=card><h2>Calendrier</h2><p class=mut>${S.teams.length} équipes · ${c.dur} min · ${c.courts} terrain(s) · sets libres${c.tb?' · tie-break':''}${c.gp?' · point en or':''}<br>Nouveau set possible seulement quand le précédent est terminé (${c.games} jeux avec 2 d'écart${c.tb?`, tie-break à ${c.games}-${c.games} → ${+c.games+1}-${c.games}`:''}). Fin du temps : set non terminé gagné par l'équipe qui mène aux jeux (égalité si égal).</p>
+ const E=eff();let h=S.matches.length?`<p class=mut style="margin:0 0 8px">🕒 ${c.auto&&!started()?"Heure automatique, mise à jour jusqu'au 1er jeu":c.auto?"Début réel du tournoi":"Planning fixe"} · départ ${E.t}, ${fd(E.d)}</p>`:'';
+ h+=ed?`<div class=card><h2>Calendrier</h2><p class=mut>${S.teams.length} équipes · ${c.dur} min · ${c.courts} terrain(s) · sets libres${c.tb?' · tie-break':''}${c.gp?' · point en or':''}<br>Nouveau set possible seulement quand le précédent est terminé (${c.games} jeux avec 2 d'écart${c.tb?`, tie-break à ${c.games}-${c.games} → ${+c.games+1}-${c.games}`:''}). Fin du temps : set non terminé gagné par l'équipe qui mène aux jeux (égalité si égal).</p>
 <button class=pri onclick="genM()">${S.matches.length?'Régénérer':'Générer'} les matchs</button></div>`:'';
- [...new Set(S.matches.map(m=>m.round))].forEach(r=>{const ms=S.matches.filter(m=>m.round===r);h+=`<h3>Journée ${r} · ${fd(ms[0].date)}</h3>`;
-  ms.forEach(m=>{const x=res(m),n=Math.max(1,m.sets.length),ok=setFin(m.sets[m.sets.length-1]);
+ [...new Set(S.matches.map(m=>m.round))].forEach(r=>{const ms=S.matches.filter(m=>m.round===r);h+=`<h3>Journée ${r} · ${fd(mt(ms[0]).d)}</h3>`;
+  ms.forEach(m=>{const x=res(m),z=mt(m),n=Math.max(1,m.sets.length),ok=setFin(m.sets[m.sets.length-1]);
    const inp=k=>Array.from({length:n},(_,i)=>`<input type=number min=0 max=${c.tb?+c.games+1:99} ${sc?'':'disabled'} value="${(m.sets[i]||[])[k]??''}" onchange="setScore('${m.id}',${i},${k},this.value)">`).join(' ');
-   h+=`<div class="card m ${x.done?'ok':''}"><div class=mut>${m.time}–${m.end} · Terrain ${m.court}</div>
+   h+=`<div class="card m ${x.done?'ok':''}"><div class=mut>${z.s}–${z.e} · Terrain ${m.court}</div>
 <div class="tm sc"><b>${tn(m.t1)}</b><span>${inp(0)}</span></div>
 <div class="tm sc"><b>${tn(m.t2)}</b><span>${inp(1)}</span></div>
 ${sc?`<div class=row style="margin:6px 0 0"><button ${ok?'':'disabled'} onclick="addSet('${m.id}')">＋ Set</button>${m.sets.length>1?`<button onclick="delSet('${m.id}')">− Set</button>`:''}<button class="${x.done?'':'pri'}" onclick="finM('${m.id}')">${x.done?'Rouvrir':'✔ Terminer le match'}</button></div>`:''}
@@ -213,13 +233,15 @@ V.g=()=>{const c=S.cfg,sel=(k,arr)=>`<select onchange="cf('${k}',this.value,1)">
  const num=(k,l,min=0)=>`<label>${l}<input type=number min=${min} value="${c[k]}" onchange="cf('${k}',this.value,1)"></label>`;
  return `<div class=card><h2>Configuration</h2><div class=row>
 <label>Nom de la saison<input value="${esc(c.name)}" onchange="cf('name',this.value)"></label>
-<label>Date 1ère journée<input type=date value="${c.date}" onchange="cf('date',this.value)"></label>
-<label>Heure de début<input type=time value="${c.start}" onchange="cf('start',this.value)"></label></div>
+<label>Date 1ère journée<input type=date ${c.auto?'disabled':''} value="${c.date}" onchange="cf('date',this.value)"></label>
+<label>Heure de début<input type=time ${c.auto?'disabled':''} value="${c.start}" onchange="cf('start',this.value)"></label></div>
 <div class=row><label>Durée d'un match${sel('dur',[[60,'1h'],[75,'1h15'],[90,'1h30'],[120,'2h'],[150,'2h30'],[180,'3h']])}</label>
 ${num('courts','Nombre de terrains',1)}${num('interval','Jours entre journées',1)}</div>
 <div class=row>${num('rencontres','Rencontres par équipe (0 = toutes)')}
 
 <label>Jeux par set${sel('games',[[4,'4 jeux'],[6,'6 jeux'],[9,'9 jeux']])}</label></div>
+<div class=row><label style="flex-direction:row"><input type=checkbox ${c.auto?'checked':''} onchange="cfb('auto',this)"> Date et heure automatiques tant que le 1er jeu n'a pas commencé</label></div>
+<p class=mut>Le planning suit la date et l'heure du moment, puis se fige au 1er score saisi. Décoche pour fixer toi-même la date et l'heure.</p>
 <div class=row><label style="flex-direction:row"><input type=checkbox ${c.tb?'checked':''} onchange="cfb('tb',this)"> Tie-break</label>
 <label style="flex-direction:row"><input type=checkbox ${c.gp?'checked':''} onchange="cfb('gp',this)"> Point en or</label></div>
 <div class=row>${num('pw','Points victoire')}${num('pn','Points égalité')}${num('pl','Points défaite')}</div>
@@ -319,15 +341,22 @@ const lost=()=>{const e=$('#le').value.trim();if(!e){authErr({message:'Saisis to
  auth.sendPasswordResetEmail(e).then(()=>{const b=$('#authMsg');b.style.color='#1a7a3a';b.textContent='E-mail de réinitialisation envoyé.'}).catch(authErr)};
 const specGo=t=>{MODE='spec';T=t;listen();render()};
 const quit=()=>{MODE=null;ROLE=null;S.players=[];S.teams=[];S.matches=[];if(U)auth.signOut();listen();render()};
-function render(){const r=role(),tb=tabs();document.body.classList.toggle('lg',!r);$('#hd').style.display=$('#nav').style.display=r?'':'none';
- $('#hd').innerHTML=`<span>🎾 Padel Manager${r?`<span class=tag>${r}</span>`:''}</span>${r?`<button onclick="quit()">${U?'Déconnexion':'Quitter'}</button>`:''}`;
+const MAIN=['j','e','m','c','s'],ICON={b:'🏅',i:'📍',h:'📜',r:'🎾',g:'⚙️',a:'👑'};
+const lbl=k=>role()=='spec'&&k=='m'?'Live':ALL[k];
+function menu(o){const open=o===undefined?!$('#drw').classList.contains('open'):!!o;['drw','ov','bg'].forEach(i=>{const e=$('#'+i);e&&e.classList.toggle('open',open)})}
+const go=t=>{T=t;menu(0);render()};
+function render(){const r=role(),tb=tabs(),nv=tb.filter(k=>MAIN.includes(k)),mn=tb.filter(k=>!MAIN.includes(k));document.body.classList.toggle('lg',!r);$('#hd').style.display=$('#nav').style.display=r?'':'none';
+ $('#hd').innerHTML=`<span class=brand>🎾 Padel Manager${r?`<span class=tag>${r}</span>`:''}</span>${r?`<button class=burger id=bg onclick="menu()" aria-label=Menu><span></span><span></span><span></span></button>`:''}`;
+ $('#drw').innerHTML=mn.map(k=>`<button class="${k===T?'on':''}" onclick="go('${k}')">${ICON[k]} ${lbl(k)}</button>`).join('')+`${mn.length?'<hr>':''}<button class=dg onclick="menu(0);quit()">⏻ ${U?'Déconnexion':'Quitter'}</button>`;
+ if(!r)menu(0);else if($('#drw').classList.contains('open'))$('#bg').classList.add('open');
  if(!r){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#loginScreen'))return;
   const e=$('#le')&&$('#le').value,p=$('#lp')&&$('#lp').value;$('#main').innerHTML=LOGIN();if(e)$('#le').value=e;if(p)$('#lp').value=p;return}
  if(!tb.length){$('#nav').innerHTML='';$('#main').innerHTML=`<div class=card>${ROLE=='blocked'?'<h2>⛔ Accès refusé</h2><p>Ton compte a été bloqué par un admin.</p>':`<h2>⏳ Compte en attente</h2><p>Connecté : ${esc(U?U.email:'')}. Un admin doit t'attribuer un rôle, puis reconnecte-toi.</p>`}</div>`;return}
  if(!tb.includes(T))T=tb[0];
- $('#nav').innerHTML=tb.map(k=>`<button class="${k===T?'on':''}" onclick="T='${k}';render()">${r=='spec'&&k=='m'?'Live':ALL[k]}</button>`).join('');
+ $('#nav').innerHTML=nv.map(k=>`<button class="${k===T?'on':''}" onclick="T='${k}';render()">${lbl(k)}</button>`).join('');
  $('#main').innerHTML=(!live()&&!['i','h'].includes(T))?LIVECLOSED():V[T]()}
 render();listen();
+setInterval(()=>{const a=document.activeElement;if(S.cfg.auto&&S.matches.length&&!started()&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},60000);
 auth.onAuthStateChanged(u=>{U=u;uns&&uns();uns=null;
  if(!u){if(MODE=='staff'){MODE=null;ROLE=null}listen();render();return}
  MODE='staff';ROLE='pending';const ref=db.doc('users/'+u.uid);
